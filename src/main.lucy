@@ -1,0 +1,84 @@
+class String {
+    func banner() -> String {
+        return "=== " + self.upper() + " ==="
+    }
+}
+
+func matchStandardFile(name: String) -> String {
+    if name == "README.md" {
+        return "Documentation"
+    }
+    if name == "LICENSE" {
+        return "License"
+    }
+    if name == ".gitignore" {
+        return "Git ignore rules"
+    }
+    if name == "lucy.toml" {
+        return "Lucy project manifest"
+    }
+    if name == "VERSION" {
+        return "Version file"
+    }
+    if name == "CMakeLists.txt" {
+        return "CMake build config"
+    }
+    if name == "package.json" {
+        return "Node.js manifest"
+    }
+    return ""
+}
+
+func formatReportLine(num: Int, item: String, role: String) -> String {
+    unless role == "" {
+        return "$num | [OK] $item -> $role"
+    }
+    return "$num | [  ] $item"
+}
+
+func healthLabel(foundCount: Int) -> String {
+    if foundCount == 0 {
+        return "Minimal (no standard project files detected)"
+    }
+    if foundCount == 1 {
+        return "Basic (1 standard file found)"
+    }
+    if foundCount == 2 {
+        return "Fair (2 standard files found)"
+    }
+    return "Good ($foundCount standard files found)"
+}
+
+let appTitle = "Lucy Pulse"
+let currentPath = Dir.cwd()
+let folderName = Path.basename(currentPath)
+let entries = Dir.entries(".")
+
+var totalEntries = 0
+var standardCount = 0
+
+unless currentPath == "" {
+    println appTitle.banner()
+    println "Folder: $folderName"
+    println "Path:   $currentPath"
+    println ""
+    println "Workspace entries:"
+}
+
+for entry in entries {
+    totalEntries += 1
+    let role = matchStandardFile(entry)
+    unless role == "" {
+        standardCount += 1
+    }
+    println formatReportLine(totalEntries, entry, role)
+}
+
+let safeTotal = totalEntries ?? 0
+let safeStandard = standardCount ?? 0
+
+println ""
+println "Summary:"
+println "Total entries: $safeTotal"
+println "Standard files: $safeStandard"
+println "Health: " + healthLabel(safeStandard)
